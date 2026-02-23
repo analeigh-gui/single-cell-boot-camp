@@ -16,7 +16,7 @@ load("chapter7.RData")
 ```
 
 ```{r}
-# libraries for this chapter
+# Libraries for this chapter
 library(tidyverse)
 library(Seurat)
 library(data.table)
@@ -37,7 +37,7 @@ Gene Ontology (GO) terms provide a standardized vocabulary for describing gene f
 
 -   **Biological Process (BP):** Describes pathways and larger processes made up of the activities of multiple gene products. Examples include cell cycle, immune response, and metabolic processes.
 
-The **`clusterProfiler`** R package provides various methods for functional enrichment analysis. It allows to analyze and visualize functional profiles based on gene sets, such as DEGs. By using this package, we can explore which GO terms are enriched in the gene list and gain insights into the underlying biological processes.
+The **`clusterProfiler`** R package provides various methods for functional enrichment analysis. It allows us to analyze and visualize functional profiles based on gene sets, such as DEGs. By using this package, we can explore which GO terms are enriched in the gene list and gain insights into the underlying biological processes.
 
 We’ll be working with DEGs from CD4+ T cells from the previous chapter as an example.
 
@@ -66,13 +66,10 @@ results <- getBM(attributes = c("entrezgene_id", "external_gene_name"),
                  mart = mart)
 ```
 
-`attributes` Attributes to retrieve. We want to have the gene symbols and Entrez ID in the results.
-
-`filters` Which filter to use to filter the dataset.
-
-`values` A list of features as a query.
-
-`mart` Object of class Mart, created with the `useMart` function.
+- `attributes`: Attributes to retrieve. Here, we request gene symbols and Entrez IDs.
+- `filters`: Filter field used to query the dataset.
+- `values`: List of features used as query input.
+- `mart`: Object of class `Mart`, created with `useMart()`.
 
 The output of `getBM()` is a table with two columns: one for gene symbols and another for corresponding Entrez IDs.
 
@@ -111,23 +108,15 @@ ego <- enrichGO(gene = cd4t.deg.sig$entrezgene_id,
                 readable = TRUE)
 ```
 
-`gene` A list of Entrez gene id.
-
-`keyType` The keytype of input gene.
-
-`OrgDb` The database with detailed information about the species.
-
-`org.Hs.eg.db` Specify the database of Homo Sapien.
-
-`ont` One of "BP" (biological process), "MF" (molecular function), and "CC" (cellular component) subontologies, or "ALL" for all three.
-
-`pAdjustMethod` Multiple testing method for p-value.
-
-`pvalueCutoff` Adjusted pvalue cutoff on enrichment tests to report.
-
-`qvalueCutoff` Tge qvalue cutoff on enrichment tests to report as significant.
-
-`readable` Whether mapping gene ID to gene Name.
+- `gene`: List of Entrez gene IDs.
+- `keyType`: Key type of the input gene IDs.
+- `OrgDb`: Species-specific annotation database.
+- `org.Hs.eg.db`: Database for *Homo sapiens*.
+- `ont`: One of "BP" (biological process), "MF" (molecular function), "CC" (cellular component), or "ALL".
+- `pAdjustMethod`: Multiple-testing correction method for p-values.
+- `pvalueCutoff`: Adjusted p-value cutoff used to report enrichment results.
+- `qvalueCutoff`: q-value cutoff used to report significant enrichment results.
+- `readable`: Whether to map gene IDs to gene symbols.
 
 Let's convert the `ego` object into a data frame and visualize the results in a bar plot.
 
@@ -153,8 +142,12 @@ barplot(showCategory = 18)
 All genes can be used as input of gene set enrichment analysis (GSEA). We first rank the genes based on `stat`.
 
 ```{r}
-# order genes
-cd4t.deg <- cd4t.deg[order(-cd4t.deg$avg_log2FC), ]
+# Keep one row per Entrez ID (required for GSEA)
+cd4t.deg <- cd4t.deg %>%
+  dplyr::filter(!is.na(entrezgene_id), !is.na(avg_log2FC)) %>%
+  dplyr::arrange(desc(abs(avg_log2FC))) %>%
+  dplyr::distinct(entrezgene_id, .keep_all = TRUE) %>%
+  dplyr::arrange(desc(avg_log2FC))
 
 gene_list <- cd4t.deg$avg_log2FC
 names(gene_list) <- cd4t.deg$entrezgene_id
@@ -163,13 +156,13 @@ names(gene_list) <- cd4t.deg$entrezgene_id
 We use `gseGO` to perform GSEA and convert the results into a dataframe.
 
 ```{r}
-# perform GSEA
+# Perform GSEA
 gse <- gseGO(gene_list,
              keyType = "ENTREZID",
              ont = "BP",
              OrgDb = "org.Hs.eg.db")
 
-# convert the results into a dataframe
+# Convert the results into a dataframe
 gse.table <- as.data.frame(gse) %>% 
   mutate(geneSetID = 1:dim(.)[1])
 ```
@@ -182,7 +175,7 @@ We can look at the enrichment of some GO terms in GSEA plot.
 gseaplot2(gse, geneSetID = c(149, 173))
 ```
 
-Along the x axis is the ranked genes. Each of the vertical line is one of those genes that are found in this gene set. Along the running line, you can see a lot of genes running together and it falls out when the gene becomes more sparse in the list.
+Along the x-axis are ranked genes. Each vertical line marks a gene from this gene set. The running enrichment score increases when set genes are concentrated near the top of the ranked list and decreases as they become sparser.
 
 ```{r}
 #| echo: false

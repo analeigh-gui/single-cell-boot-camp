@@ -16,7 +16,7 @@ load("chapter2.RData")
 ```
 
 ```{r}
-# libraries for this chapter
+# Libraries for this chapter
 library(tidyverse)
 library(Seurat)
 library(data.table)
@@ -51,13 +51,8 @@ The below example code outputs a list of two objects.
 filtered@assays[["RNA"]]@layers
 ```
 
--   *counts* (Unnormalized Data)
-
-This object contains the raw UMI counts for each gene in each cell. The counts are represented as integers (whole numbers). These unnormalized counts reflect the original data without any adjustments.
-
--   *data* (Normalized Data)
-
-The “data” object contains the normalized expression values for each gene in each cell. Unlike the raw counts, these normalized values are represented as decimals (floating-point numbers).
+- **`counts`** (unnormalized): raw UMI counts per gene per cell (typically integer values).
+- **`data`** (normalized): normalized expression values produced by `NormalizeData()` (typically decimal values).
 :::
 
 ## 2. Scale data
@@ -92,14 +87,14 @@ We assume that the biological differences between cells are reflected in the gen
 
 You can choose to run `FindVariableFeatures` first and then proceed with `ScaleData`. The sequence of these two functions does not impact the overall analysis.
 
-```{r}
+```{r, fig.align="center", out.width="70%"}
 # Find variable features
 filtered <- FindVariableFeatures(filtered)
 
 # Identify the 10 most highly variable genes
 top10 <- head(VariableFeatures(filtered), 10)
 
-# plot variable features with and without labels
+# Plot variable features with and without labels
 plot1 <- VariableFeaturePlot(filtered) + theme(legend.position = "none")
 plot2 <- LabelPoints(plot = plot1, points = top10, repel = TRUE)
 plot1 + plot2
