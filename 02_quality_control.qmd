@@ -16,29 +16,29 @@ load("chapter1.RData")
 ```
 
 ```{r}
-# libraries for this chapter
+# Libraries for this chapter
 library(tidyverse)
 library(Seurat)
 library(data.table)
 ```
 
-The single-cell dataset may contain low-quality cells, such as those that are dead. These low-quality cells are characterized by low UMI counts, low gene counts, and a high mitochondrial percentage. To filter out these low-quality cells, we can determine appropriate cutoff based on the distribution of these metrics.
+Unlike bulk RNA-seq, single-cell RNA-seq sequences each cell individually, meaning that low-quality cells can introduce noise and distort downstream analyses such as clustering and differential expression. The single-cell dataset may contain low-quality cells, such as those that are dead or damaged. These low-quality cells are characterized by low UMI counts, low gene counts, and a high mitochondrial percentage. To filter them out, we can determine appropriate cutoffs based on the distribution of these metrics.
 
 ## 1. Sample Multiplexing Kit (SMK)
 
 In an experiment that utilizes the Sample Multiplexing Kit (SMK) for multiplexing samples, it is expected that some cells will be identified as "Multiplets" and "Undetermined".
 
 ::: callout-important
-**Multiplets and Undetermined in SMK**
+## Multiplets and Undetermined in SMK
 
-The concept of multiplets in SMK is different from the idea of duplets in which one microwell contains two cells. Multiplets in SMK kits can include both traditional duplets, as well as singlets where cell has two SMK tags.
+The concept of multiplets in SMK is different from the idea of duplets in which one microwell contains two cells. `Multiplets` in SMK kits can include both traditional duplets, as well as singlets where cell has two SMK tags.
 
-The Undetermined refers to cell labels that have zero or very low SMK tag reads detected. These can be either noisy cell labels or singlets that are not labeled with SMK tags.
+The `Undetermined` refers to cell labels that have zero or very low SMK tag reads detected. These can be either noisy cell labels or singlets that are not labeled with SMK tags.
 :::
 
-To visualize the number of cells in each SMK tag, we can use a bar plot. By visualizing the number of cells in each SMK tag using a bar plot, we can gain insights into the distribution of cells across different tags.
+To visualize the number of cells in each SMK tag, we can use a bar plot. This helps us understand the distribution of cells across different sample tags.
 
-```{r}
+```{r, out.width="70%", fig.align="center"}
 seuratObj@meta.data %>% 
   group_by(Sample_Name) %>% 
   tally(name = "cell_count") %>% 
@@ -52,7 +52,7 @@ seuratObj@meta.data %>%
         legend.position = "none")
 ```
 
-According to the bar plot, most of the cells are either in Sample Tag 01 or Sample Tag 02. However, there are some cells labeled as Multiplet or Undetermined which cannot be assigned to either sample tag. To exclude these Multiplets and Undetermined cells from further analysis, we can use the `subset` function. This function will allow us to remove the unwanted cells and focus only on the cells belonging to Sample Tag 01 or Sample Tag 02.
+According to the bar plot, most cells belong to Sample Tag 01 or Sample Tag 02. Cells labeled as Multiplet or Undetermined cannot be assigned to a specific sample and are removed using the `subset` function with `invert = T`.
 
 ```{r}
 seuratObj <- subset(seuratObj, 
@@ -62,13 +62,13 @@ seuratObj <- subset(seuratObj,
 
 ## 2. Assessing quality metrics
 
-To identify cells of low quality, we will use the quality metrics such as nCount_RNA, nFeature_RNA, and mitochondrial percentage. We will determine which cells should be considered of low quality and exclude them from further analysis.
+To identify low-quality cells, we will use the quality metrics `nCount_RNA`, `nFeature_RNA`, and `percent.mt`, and exclude cells that do not meet the selected thresholds.
 
 ### 2.1 `nCount_RNA` UMI counts per cell
 
 The term `nCount_RNA` refers to the **UMI counts per cell**.
 
-We create two plots side by side: a ridge plot and a violin plot. These plots are organized by samples. By observing the ridge plot, we notice the presence of two distinct peaks. This indicates that there are at least two cell populations within the dataset, each with a different transcriptome size.
+We create two plots side by side: a ridge plot and a violin plot, organized by sample. By observing the ridge plot, we notice two distinct peaks, which suggests the presence of two different cell populations. 
 
 ```{r fig.width=10}
 p1 <- seuratObj@meta.data %>% 
@@ -87,7 +87,7 @@ p1|p2
 
 The term **nFeature_RNA** refers to the **gene counts per cell**.
 
-Once again, we generate two plots side by side: a ridge plot and a violin plot. These plots are organized by samples. In our analysis, we focus on the sum of gene counts per cell using the `nFeature_RNA` metric. Notably, the majority of cells have gene counts **above 300**.
+Once again, we generate two plots side by side: a ridge plot and a violin plot, organized by sample. We use the `nFeature_RNA` metric to examine gene counts per cell. Notably, the majority of cells have gene counts **above 300**.
 
 ```{r fig.width=10}
 p1 <- seuratObj@meta.data %>% 
@@ -104,22 +104,23 @@ p1|p2
 
 ### 2.3 Mitochondrial percentage
 
-When you create a Seurat object, Seurat automatically generates some metadata for each cell. These metadata are stored in the **`meta.data`**. You can use the metadata to filter out low-quality cells. Specifically, the metadata includes two columns: **nCount_RNA** and **nFeature_RNA**. However, it does not include information on mitochondrial percentage.
+When you create a Seurat object, Seurat automatically adds cell-level metadata stored in **`meta.data`**. This metadata can be used to filter out low-quality cells and includes columns such as **`nCount_RNA`** and **`nFeature_RNA`**. However, mitochondrial percentage is not included by default.
 
-Before proceeding, it’s essential to calculate the mitochondrial percentage for each cell. Fortunately, Seurat provides a convenient function called **`PercentageFeatureSet`** that allows you to compute the percentage of UMIs associated with mitochondrial genes in a cell.
+Before proceeding, we need to calculate the mitochondrial percentage for each cell. Seurat provides the **`PercentageFeatureSet()`** function, which computes the percentage of UMIs associated with mitochondrial genes per cell.
 
 ```{r}
 seuratObj[["percent.mt"]] <- PercentageFeatureSet(seuratObj, pattern = "^MT-")
 ```
 
 ::: callout-tip
+## Mitochondrial gene name patterns
 To ensure correct calculation of the mitochondrial percentage, it’s essential to consider the variations in mitochondrial gene names across different genome versions. You can use the **`grep`** command to examine the gene name patterns associated with mitochondrial genes.
 
 For instance, in the demo dataset, mitochondrial genes typically begin with the prefix “MT-”. By identifying this consistent pattern, you can confidently calculate the mitochondrial percentage for each cell.
 
 ```{r}
 #| eval: false
-grep(pattern = "mt-", rownames(seuratObj), ignore.case = T, value = T)
+grep(pattern = "^MT-", rownames(seuratObj), ignore.case = T, value = T)
 ```
 :::
 
@@ -142,9 +143,9 @@ p1|p2
 
 ### 2.4 Combine metrics
 
-To determine the filtering threshold, we can combine the following metrics: **`nCount_RNA`**, **`nFeature_RNA`**, and **`percent.mt`**. By considering these factors together, we can make informed decisions about cell quality and inclusion in our analysis.
+To determine the filtering threshold, we can combine the metrics evaluated before: **`nCount_RNA`**, **`nFeature_RNA`**, and **`percent.mt`**. By considering these factors together, we can make informed decisions about cell quality and inclusion in our analysis.
 
-```{r}
+```{r, fig.align="center", out.width="70%"}
 seuratObj@meta.data %>% 
   ggplot(aes(x=nCount_RNA, y=nFeature_RNA, color=percent.mt)) + 
   geom_point() + 
@@ -161,29 +162,30 @@ seuratObj@meta.data %>%
 
 The data is fitted with a linear regression line. We expect that as UMI counts increase, gene counts will also increase.
 
-Quadrants:
+::: callout-note
+## Interpreting the scatter plot
 
--   Upper Right Quadrant: Cells in this quadrant exhibit both high gene counts and high UMI counts. These cells are generally considered to be of good quality.
+**Quadrants**
 
--   Bottom Right Quadrant: Cells in this quadrant have low gene counts and low UMI counts. These cells are typically considered to be of low quality.
+- Upper-right quadrant: cells with high UMI counts and high gene counts, generally consistent with better-quality cells.
+- Lower-left quadrant: cells with low UMI counts and low gene counts, typically consistent with lower-quality cells.
 
-Darker Cells:
+**Darker cells (`percent.mt`)**
 
--   The darker cells represent cells with a high mitochondrial percentage. Interestingly, many of these cells also have low gene counts. This observation may indicate that these cells are damaged or dying.
+- Darker points indicate higher mitochondrial percentages.
+- Many of these cells also show lower gene counts, which may reflect stressed, damaged, or dying cells.
+- A possible explanation is cytoplasmic RNA loss due to membrane damage, while mitochondrial transcripts remain relatively enriched.
+:::
 
--   One possible explanation is that the cytoplasmic mRNA in these cells is leaking out through a broken membrane. As a result, only the mRNA located in the mitochondria remains conserved.
+## 3. Filter out low quality cells
 
-## 4. Filter out low quality cells
+Let’s summarize the quality thresholds used to filter low-quality cells:
 
-Let’s summarize the quality thresholds for filtering out low-quality cells based on the provided metrics:
+- **`nCount_RNA`**: keep cells with UMI counts > 500
+- **`nFeature_RNA`**: keep cells with gene counts between 300 and 5000
+- **`percent.mt`**: keep cells with mitochondrial percentage < 25%
 
-`nCount_RNA` Cells with UMI counts greater than 500 are considered acceptable.
-
-`nFeature_RNA` Cells with gene counts greater than 300 and less than 5000 fall within the desired range.
-
-`percent.mt` Cells with a mitochondrial percentage below 25% are preferred.
-
-By applying these thresholds, we can effectively filter out cells that do not meet the quality criteria.
+Applying these thresholds removes cells that do not meet the quality criteria.
 
 ```{r}
 filtered <- subset(x = seuratObj, 
@@ -193,7 +195,7 @@ filtered <- subset(x = seuratObj,
                          (percent.mt < 25))
 ```
 
-## 5. Re-assess metrics
+## 4. Re-assess metrics
 
 After applying the filtering criteria, it’s essential to verify that the filtered data aligns with our expectations. To do so, we revisit the quality control (QC) metrics and create plots using the filtered dataset. These updated plots will help us assess the quality of the remaining cells.
 
@@ -234,7 +236,7 @@ p2 <- VlnPlot(filtered, features = "percent.mt", split.by = "Sample_Name")
 p1|p2
 ```
 
-```{r}
+```{r, fig.align="center", out.width="70%"}
 filtered@meta.data %>% 
   ggplot(aes(x=nCount_RNA, y=nFeature_RNA, color=percent.mt)) + 
   geom_point() + 
@@ -269,6 +271,6 @@ filtered@meta.data %>%
 ```{r}
 #| echo: false
 
-# save the seurat object
+# Save the seurat object
 save(filtered, file = "chapter2.RData")
 ```

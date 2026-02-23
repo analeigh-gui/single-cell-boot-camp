@@ -21,22 +21,22 @@ Each participant are expected to have:
 
 The following statistical concepts:
 
--   median: A measure of central tendency that represents the middle
+-   **median:** A measure of central tendency that represents the middle
     value in a dataset when arranged in ascending order.
 
--   log2 fold change: A measure used in gene expression analysis to
+-   **log2 fold change:** A measure used in gene expression analysis to
     quantify the difference in expression levels between two conditions.
 
--   p-value: A statistical measure that helps determine the significance
+-   **p-value:** A statistical measure that helps determine the significance
     of a result in the context of a hypothesis test.
 
--   adjusted p-value: A corrected p-value that accounts for multiple
+-   **adjusted p-value:** A corrected p-value that accounts for multiple
     comparisons to control for false positive.
 
--   variance: A measure of how much the values in a dataset deviate from
+-   **variance:** A measure of how much the values in a dataset deviate from
     the mean.
 
--   principal component analysis (PCA): A technique used to reduce the
+-   **principal component analysis (PCA):** A technique used to reduce the
     dimensionality of high-dimensional data while capturing most of its
     variance.
 
@@ -106,7 +106,7 @@ objectives.
 
 MIT License
 
-Copyright (c) 2024
+Copyright (c) 2026
 
 Permission is hereby granted, free of charge, to any person obtaining a
 copy of this software and associated documentation files (the

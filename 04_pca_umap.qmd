@@ -16,7 +16,7 @@ load("chapter3.RData")
 ```
 
 ```{r}
-# libraries for this chapter
+# Libraries for this chapter
 library(tidyverse)
 library(Seurat)
 library(data.table)
@@ -36,7 +36,7 @@ We first use the function `RunPCA` to calculate principal components, then use `
 filtered <- RunPCA(filtered, npcs = 50, verbose = FALSE)
 ```
 
-```{r}
+```{r, fig.align="center", out.width="70%"}
 ElbowPlot(filtered, ndims = 50)
 ```
 
@@ -49,6 +49,7 @@ As we move down the list of PCs, the biological variance they explain gradually 
 While the top PCs are crucial for understanding biological differences, we must strike a balance to avoid overfitting to technical noise. A rule of thumb is to look for where the elbow is in the elbow plot.
 
 ::: callout-tip
+## Deep Dive into PCA
 If you’re interested in a step-by-step calculation of PCA, please take a look on this YouTube video created by Josh Starmer. In this video, Josh Starmer breaks down the concept and procedure of PCA using Singular Value Decomposition (SVD). He demonstrates how PCA reduces data dimensionality, identifies important variables for clustering, and interprets eigenvalues, eigenvectors, loading scores, and scree plots.
 
 {{< video https://www.youtube.com/watch?v=FgakZw6K1QQ&t=1s >}}
@@ -63,12 +64,13 @@ UMAP requires the top principal components as input. These PCs are obtained from
 The choice of how many top PCs to include significantly impacts downstream analyses. An arbitrary yet effective approach is to examine the Elbow plot. Look for the point on the plot where the cumulative variance explained starts to level off (often resembling an “elbow”). This point indicates the optimal number of PCs to retain.
 
 ::: callout-important
+## Important Note on PC Selection
 Retaining too few PCs may lose important biological information, while including too many may introduce noise.
 :::
 
 In this specific example, we’ll use the first 20 PCs for downstream analysis (e.g., calculating UMAP).
 
-```{r}
+```{r, fig.align="center", out.width="70%"}
 filtered <- RunUMAP(filtered, 
                     reduction = "pca", 
                     dims = 1:20)
@@ -79,25 +81,52 @@ DimPlot(filtered, group.by = "Sample_Name")
 
 ## Exercise 1
 
-Change the number of PCs and see how the UMAP changes.
+::: callout-important
+## Question
+Change the number of PCs and inspect how the UMAP changes.
 
-Tips: You can change the PC numbers by `dims` argument in `RunUMAP`.
+Tip: modify the `dims` argument in `RunUMAP()`.
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer
+
+```{r, fig.align="center", out.width="70%"}
+filtered <- RunUMAP(filtered,
+                    reduction = "pca",
+                    dims = 1:10)
+
+DimPlot(filtered, group.by = "Sample_Name")
+```
+:::
+
 
 ## Exercise 2
 
-`Dimplot` has many arguments to control the plots.
+::: callout-important
+## Question
+`DimPlot` has many arguments to control the visualization.
 
-1.  Search `Dimplot` in the "Help" tab and read the documentation.
-2.  Change `group.by` to `split.by`. What is the difference?
+1. Search `DimPlot` in the Help tab and read the documentation.
+2. Change `group.by` to `split.by`. What is the difference?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer
+
+- `group.by` colors all cells in a single UMAP panel by a metadata variable.
+- `split.by` creates separate panels (facets), one per category of that metadata variable.
 
 ```{r fig.width=15}
-#| echo: false
 #| eval: false
 p1 <- DimPlot(filtered, group.by = "Sample_Name")
-p2 <- DimPlot(filtered, split.by = "Sample_Name")  + NoLegend()
+p2 <- DimPlot(filtered, split.by = "Sample_Name") + NoLegend()
 
-p1|p2
+p1 | p2
 ```
+:::
+
+
 
 ```{r}
 #| echo: false

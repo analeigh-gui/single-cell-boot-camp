@@ -9,7 +9,7 @@ format:
 ---
 
 ```{r}
-# libraries for this chapter
+# Libraries for this chapter
 library(tidyverse)
 library(Seurat)
 library(data.table)
@@ -17,13 +17,28 @@ library(data.table)
 
 ## Demo data description
 
-The demo data is generated from freshly isolated human PBMCs. The PBMCs were grown for 24 hours in the presence of CD3/CD28 stimulation ("treated") and compared to PBMCs grown for 24 hours in regular media ("naive"). Cells were then labeled with a 20 plex AbSeq panel consisting of lineage markers and T-cell activation markers, as well as unique Sample Tags from the BD Rhapsody^™^ Human Single Cell Multiplexing Kit (resting PBMC: ST1; treated PBMC: ST2). The cells were mixed at a 1:1 ratio and processed using the BD Rhapsody^™^ Single-Cell Analysis System. Sequencing libraries for RNA and AbSeq antibodies were generated using the BD Rhapsody WTA Amplification kit.
+In this workshop, you will be working with a BD Rhapsody^™^ single cell multi-omics dataset.
+
+::: {.callout-note}
+## Dataset Overview
+
+This demo data was generated from freshly isolated human PBMCs multiplexed on the BD Rhapsody^™^ Single-Cell Analysis System, comparing resting and CD3/CD28-stimulated conditions.
+
+**Experimental Design:**
+
+- Resting (naive) and treated (CD3/CD28 stimulation, 24h) PBMCs were multiplexed using the BD Rhapsody^™^ Human Single Cell Multiplexing Kit (ST1: resting; ST2: treated)
+- Cells were mixed at a 1:1 ratio and stained with a 20-plex AbSeq panel consisting of lineage markers and T-cell activation markers
+- Processed using the BD Rhapsody^™^ Single-Cell Analysis System
+- Sequencing libraries for RNA and AbSeq antibodies were generated using the BD Rhapsody WTA Amplification Kit
+
+**Data Access:** This dataset can be downloaded from: [BD Rhapsody Demo Dataset](https://bd-rhapsody-public.s3.amazonaws.com/Rhapsody-Demo-Data/12WTA-ABC-SMK-EB-5kJRT.zip)
+:::
 
 ## 1. Import expression matrix into RStudio
 
-Rhapsody single cell primary pipeline outputs a rds file containing the expression matrix as a Seurat object. The Seurat object stores the unique molecular identifier (UMI) counts of a feature (gene or AbSeq).
+Rhapsody Single-Cell Primary Pipeline outputs a **.rds** file containing the expression matrix as a Seurat object. The Seurat object stores the unique molecular identifier (UMI) counts of a feature (gene or AbSeq).
 
-To import the rds file containing the expression matrix as a Seurat object, we can use the `readRDS()` function and store it in a variable called `seuratObj`.
+To import the **.rds** file containing the expression matrix as a Seurat object, we can use the `readRDS()` function and store it in a variable called `seuratObj`.
 
 ```{r}
 seuratObj <- readRDS("processed_BD-Demo-WTA-AbSeq-SMK_Seurat.rds")
@@ -36,43 +51,58 @@ To view the structure of a Seurat object (`seuratObj`) in RStudio, you can use t
 View(seuratObj)
 ```
 
-It will open a new tab with a spreadsheet-like view of the `seuratObj`\`s structure, allowing you to explore its components and their values. Example below:
+It will open a new tab with a spreadsheet-like view of the `seuratObj`'s structure, allowing you to explore its components and their values. Example below:
 
 ![](figures/01_data_import_1.png)
 
--   assays
+The Seurat object has three key components:
 
-`seuratObj` contains two assays: **RNA** and **ADT**. **RNA** stores **Gene Expression**; **ADT** stores **AbSeq**. Seurat v5 assays store data in layers. These layers can store raw, un-normalized counts (layer='counts'), normalized data (layer='data'), or z-scored/variance-stabilized data (layer='scale.data').
+::: {.panel-tabset}
 
--   meta.data
+## assays
 
-*meta.data* stores information of each cell. It contains below information:
+`seuratObj` contains two assays:
 
-*orig.ident* Sample identity or sample name. By default, it is "SeuratProject".
+| Assay | Stores |
+|-------|--------|
+| `RNA` | Gene Expression |
+| `ADT` | AbSeq |
 
-*nCount_RNA* UMI counts per gene per cell.
+Seurat v5 assays store data in layers:
 
-*nFeature_RNA* Genes counts per cell.
+- `counts` — raw, un-normalized counts
+- `data` — normalized data
+- `scale.data` — z-scored / variance-stabilized data
 
-*Cell_Type_Experiment* Cell annotation based on 100 marker genes of immune cell types.
+## meta.data
 
-*Sample_Tag* The cell is from which sample tag.
+`meta.data` stores per-cell metadata:
 
-*Sample_Name* The cell is from which sample.
+| Field | Description |
+|-------|-------------|
+| `orig.ident` | Sample identity or sample name. Default: `"SeuratProject"` |
+| `nCount_RNA` | Total UMI counts per cell (RNA) |
+| `nFeature_RNA` | Number of genes detected per cell |
+| `Cell_Type_Experiment` | Cell annotation based on 100 immune cell type marker genes |
+| `Sample_Tag` | Sample Tag assignment for the cell |
+| `Sample_Name` | Sample name the cell belongs to |
+| `Putative_Cell_Algorithm` | Algorithm used to call the cell. Default: `"Basic"` |
+| `nCount_ADT` | Total UMI counts per cell (AbSeq) |
+| `nFeature_ADT` | Number of AbSeq targets detected per cell |
 
-*Putative_Cell_Algorithm* Which algorithm is used to call the cell. Default is "Basic".
+## active.assay
 
-*nCount_ADT* UMI counts per AbSeq per cell.
+The `active.assay` indicates which assay is currently active. Functions applied to the Seurat object will use the counts from the active assay.
 
-*nFeature_ADT* AbSeq counts per cell.
+- **Default:** `"RNA"`
+- To work with AbSeq data, switch the active assay to `"ADT"`, or specify it explicitly within the function.
 
--   active.assay
+:::
 
-The *active.assay* in a Seurat object indicates which assay is currently active. When performing functions on a Seurat object, the functions will use the counts of the active assay. By default, the active assay is set to "RNA". However, if you want to apply functions on the "ADT" assay, you need to switch active assay to "ADT" or specify within the function that it should use the counts from "ADT".
 
 ## 2. Update Seurat object
 
-Seurat was updated from version 4 (v4) to version 5 (v5) in October 2023. If you have a Seurat object that was created with v4, it is important to update it v5. This is because there are slight differences in the functions between the two versions. To update your Seurat object to version , you can follow the below steps.
+Seurat was updated from version 4 (v4) to version 5 (v5) in October 2023. If you have a Seurat object that was created with v4, it is important to update it to v5. This is because there are slight differences in the functions between the two versions. To update your Seurat object to version v5, you can follow the steps below.
 
 ```{r}
 seuratObj[["RNA"]] <- as(object = seuratObj[["RNA"]], Class = "Assay5")
@@ -86,6 +116,6 @@ To determine the version of a Seurat object, refer to the `seuratObj`. By clicki
 ```{r}
 #| echo: false
 
-# save the seurat object
+# Save the seurat object
 save(seuratObj, file = "chapter1.RData")
 ```

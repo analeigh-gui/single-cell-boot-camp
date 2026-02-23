@@ -8,23 +8,27 @@ execute:
 
 ## 1. Download materials from the Github page
 
-Visit GitHub repository: <https://github.com/analeigh-gui/single-cell-boot-camp>
+Visit the GitHub repository: <https://github.com/analeigh-gui/single-cell-boot-camp>.
 
-Click on **Code**.
+Click **Code**, then select **Download ZIP** from the dropdown menu and download the file.
 
-Select **Download ZIP** in the drop down menu (Example below).
+::: callout-note
+## Direct download option
+If you prefer, you can download the materials directly from this link:
 
-![](figures/setup_1.png)
+[Download ZIP file](https://github.com/analeigh-gui/single-cell-boot-camp/archive/refs/heads/master.zip)
+:::
 
 Unzip the downloaded file.
 
-If you do not have R and RStudio on your desktop, please follow the next section to set up R and RStudio.
+If you do not have R and RStudio installed, follow the next section to set up R and RStudio on your desktop. If you already have R and RStudio installed, you can skip to the last section to install the required R packages.
 
 ## 2. Set up R and RStudio
 
-Here are the steps to set up the most up-to-date R and RStudio on your desktop:
+Follow these steps to install the latest versions of R and RStudio on your computer:
 
 1.  Go to the RStudio website at <https://posit.co/download/rstudio-desktop/.>
+
 2.  Download and install R.
 3.  Download the RStudio Desktop for your operating system (Windows, Mac, or Linux) by clicking on the appropriate link.
 4.  Once the download is complete, double-click the downloaded file to start the installation process.
@@ -34,19 +38,37 @@ Here are the steps to set up the most up-to-date R and RStudio on your desktop:
 8.  Once R is detected or selected, RStudio will launch and you will see the RStudio IDE (Integrated Development Environment) with the R console.
 9.  You are now ready to start using R and RStudio on your desktop.
 
-Now that you have R and RStudio set up, you can follow the next section to install the R packages.
+Now that you have R and RStudio set up, you can proceed to the next section to understand the RStudio layout and install the required R packages for this boot camp.
 
-## 3. Install R packages
+## 3. Rstudio Layout
 
-**ONLY for windows machines**: If you are working on Windows, please first download and install RTools from <https://cran.r-project.org/bin/windows/Rtools/>.
+When you open RStudio, you will see a layout with four main panes:
 
-Mac users can proceed directly.
+1.  **Source Editor (top-left):** This is where you can write and edit your R scripts, R Markdown files, and other source code files.
+2. 
+3.  **Console (bottom-left):** This is where you can interact with R directly. You can type R commands and see the output immediately.
 
-1.  Open RStudio.
+4.  **Environment/History (top-right):** This pane shows the objects in your R environment, such as data frames, variables, and functions. It also has a history tab that keeps track of the commands you have executed in the console.
+   
+5.  **Files/Plots/Packages/Help (bottom-right):** This pane has multiple tabs. The Files tab allows you to navigate your file system. The Plots tab displays any plots you create. The Packages tab shows the R packages you have installed and allows you to manage them. The Help tab provides access to R documentation and help files.
 
-Execute the following commands **one by one** in the **Console**. Wait for each installation to finish before moving on to the next command.
+
+
 
 ![](figures/00_console.png)
+
+
+## 4. Install R packages
+
+::: callout-warning
+## Only for Windows users
+If you are using a Windows machine, you may need to install RTools before installing some of the R packages. RTools is a collection of tools necessary for building R packages on Windows. You can download and install RTools from the following link: 
+
+<https://cran.r-project.org/bin/windows/Rtools/>
+:::
+
+Once Rstudio is open, you can install the required R packages by running the following commands in the **R console**. Make sure to execute each command one by one and wait for the installation to complete before moving on to the next command.
+
 
 ```{r}
 install.packages("tidyverse")
@@ -55,9 +77,11 @@ install.packages("RCurl")
 install.packages("scales")
 install.packages("data.table")
 install.packages("readxl")
-install.packages("BiocManager")
 install.packages("ggpubr")
 install.packages("Seurat")
+
+
+install.packages("BiocManager")
 BiocManager::install("ensembldb")
 BiocManager::install("org.Hs.eg.db")
 BiocManager::install("clusterProfiler")
@@ -70,10 +94,13 @@ BiocManager::install("HGNChelper")
 
 Now that you have R, RStudio and R packages set up, you can follow the next chapter to practice on the materials.
 
-To start practicing, go to the download folder, and double click **single-cell-boot-camp.Rproj**.
+::: callout-tip
+## How to start practicing?
+To start practicing, go to the download folder, and double click **single-cell-boot-camp.Rproj**. This will open the R project in RStudio. This is the starting point for all the chapters in this boot camp.
 
 ![](figures/00_rproj.png)
+:::
 
-## 4. Reporting bugs
+## 5. Reporting bugs
 
-To report any bugs, please create an issue in the following GitHub repository: <https://github.com/analeigh-gui/single-cell-boot-camp>.
+To report any bugs, please create an `Issue` in our GitHub repository: <https://github.com/analeigh-gui/single-cell-boot-camp>.

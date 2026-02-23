@@ -3,7 +3,7 @@ project:
   execute-dir: project
   output-dir: docs
   render:
-      - 00_about.qmd
+      - index.md
       - 00_setup.qmd
       - 01_data_import.qmd
       - 02_quality_control.qmd
@@ -27,12 +27,16 @@ website:
       - icon: github
         href: https://github.com/analeigh-gui/single-cell-boot-camp
         aria-label: GitHub
+    search: true
+  search:
+    keyboard-shortcut: ["?", "H"] # To open the search box with ? or H
+        
   sidebar:
     style: "docked"
     search: true
-    page-navigation: true
+    page-navigation: false
     contents:
-      - 00_about.qmd
+      - index.md
       - 00_setup.qmd
       - 01_data_import.qmd
       - 02_quality_control.qmd

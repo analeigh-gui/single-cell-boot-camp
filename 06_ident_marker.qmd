@@ -16,7 +16,7 @@ load("chapter5.RData")
 ```
 
 ```{r}
-# libraries for this chapter
+# Libraries for this chapter
 library(tidyverse)
 library(Seurat)
 library(data.table)
@@ -43,7 +43,7 @@ The function has three important arguments for determining whether a gene is a m
 
 Depending on your specific requirements, you can adjust these arguments to be more or less stringent.
 
-In the below example, we look at the marker genes in the clusters in one sample "treated" (PBMC with CD3/CD28 stimulation).
+In the example below, we look at marker genes in clusters from one sample, "treated" (PBMC with CD3/CD28 stimulation).
 
 ```{r}
 treated.markers <- FindAllMarkers(subset(filtered, subset = Sample_Name == "SampleTag02_hs"), 
@@ -53,7 +53,7 @@ treated.markers <- FindAllMarkers(subset(filtered, subset = Sample_Name == "Samp
                                   logfc.threshold = 0.25)
 ```
 
-Let's look at the top 2 significant marker genes in each cluster.
+Let's look at the top two marker genes in each cluster.
 
 ```{r}
 treated.markers %>%
@@ -79,7 +79,7 @@ We get a table of marker genes of each cluster.
 
 To identify differentially expressed genes **between two clusters**, you can utilize the **`FindMarkers`** function. This function allows you to compare gene expression levels in one cluster against those in **another cluster**.
 
-The below example finds the differentially expressed genes between cluster 1 and cluster 2.
+The example below finds the differentially expressed genes between cluster 1 and cluster 2.
 
 ```{r}
 example_findmarkers <- FindMarkers(filtered,
@@ -106,51 +106,59 @@ The reference-based automatic annotation starts with a publicly available datase
 Azimuth is a tool from Seurat that facilitates the transfer of annotations. It provides an interface for **connecting the reference information (marker genes) to the query dataset**. By analyzing gene expression patterns, it assigns the most likely cell type or condition label to each query cell.
 
 ::: callout-tip
+## Tip on Reference-based Annotation
 Because the annotation is based on the reference set, ideally the reference dataset is similar to the query. You can check the available reference sets on Azimuth website: <https://azimuth.hubmapconsortium.org/>
 :::
 
 We are working on PBMCs, so we use the reference `pbmcref`.
 
-```{r}
-filtered <- Azimuth::RunAzimuth(filtered, reference = "pbmcref", verbose = F)
+```{r, fig.align="center", out.width="70%"}
+options(future.globals.maxSize = 8000 * 1024^2)  # Set to 8GB
+filtered <- Azimuth::RunAzimuth(filtered, reference = "pbmcref", verbose = FALSE)
 ```
 
 We can look at the result on a UMAP plot.
 
-```{r}
+```{r, fig.align="center", out.width="70%"}
 p1 <- DimPlot(filtered, reduction = "umap", 
               group.by = "predicted.celltype.l1", 
-              label = TRUE, label.size = 3 ,repel = TRUE) + 
+              label = TRUE, label.size = 3, repel = TRUE) + 
   NoLegend()
 
 p2 <- DimPlot(filtered, reduction = "umap", 
               group.by = "RNA_snn_res.0.2", 
-              label = TRUE, label.size = 3 ,repel = TRUE) + 
+              label = TRUE, label.size = 3, repel = TRUE) + 
   NoLegend()
 
-p1|p2
+p1 | p2
 ```
 
 For simplicity, we will use the annotation stored in the field `predicted.celltype.l1` for the rest of analysis.
 
-### 2.1 Marker-based
+### 2.2 Marker-based
 
 The other type of automatic annotation is to leverage the knowledge of known cell type markers.
 
-ScType is a computational platform designed for this purpose. It operates solely based on given scRNAseq data, combined with a comprehensive cell marker database as background information. It prioritizes highly specific markers for accurate annotation, even for rare cell types with distinct molecular features.
+ScType is a computational platform designed for this purpose. It operates solely based on given scRNA-seq data, combined with a comprehensive cell marker database as background information. It prioritizes highly specific markers for accurate annotation, even for rare cell types with distinct molecular features.
 
 It collects the known cell type markers of common tissue types in the wrapper. If you would like to prepare your own marker gene list, please consult <https://github.com/IanevskiAleksandr/sc-type>.
 
-```{r}
-# load ScType wrapper
+```{r, fig.align="center", out.width="70%"}
+# Load ScType wrapper
 source("https://raw.githubusercontent.com/kris-nader/sc-type/master/R/sctype_wrapper.R")
 
-filtered <- run_sctype(filtered, known_tissue_type="Immune system",custom_marker_file="https://raw.githubusercontent.com/IanevskiAleksandr/sc-type/master/ScTypeDB_full.xlsx",name="sctype_classification",plot=TRUE)
+filtered <- run_sctype(
+  filtered,
+  known_tissue_type = "Immune system",
+  custom_marker_file = "https://raw.githubusercontent.com/IanevskiAleksandr/sc-type/master/ScTypeDB_full.xlsx",
+  name = "sctype_classification",
+  plot = TRUE
+)
 ```
 
-```{r}
+```{r, fig.align="center", out.width="70%"}
 #| echo: false
 
-# save the seurat object
+# Save the seurat object
 save(filtered, file = "chapter6.RData")
 ```
